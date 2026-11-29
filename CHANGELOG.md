@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.0 - 2026-11-29
+- Added a bounded "Pay now" action on Shield so UPI apps (Paytm, GPay, PhonePe) can complete payments while RIY is installed. UPI apps block payments when a device-wide VPN is active; RIY has no Accessibility Service.
+- The pause removes the always-on VPN for 10 minutes, shows a live countdown and a Restore button, and re-applies protection automatically via a system alarm — including after a reboot mid-payment.
+- The user's protection-on choice, lock deadline and uninstall protection are preserved; live restrictions are reconciled again when protection returns.
+
 ## v3.11.0 - 2026-11-26
 - Root-caused "Running — Not Verified" / "Not confirmed": the end-to-end self-test ran only once at startup, the filter loop could die while leaving a stale `running` flag and CONNECTED phase, and the "Fix protection" button called a plain start that is a no-op while that flag is set.
 - Added a real fix path: `Fix protection` now tears down and re-establishes the tunnel, then performs a genuine self-test. Repeated taps are serialized and ignored while a check is in flight.

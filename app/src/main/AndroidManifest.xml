@@ -145,6 +145,12 @@
             android:name=".blocker.ProtectionWatchdogReceiver"
             android:exported="false" />
 
+        <!-- Restores the DNS filter when a bounded UPI-payment pause expires.
+             Not exported: only RIY's own immutable PendingIntent can fire it. -->
+        <receiver
+            android:name=".blocker.PaymentPauseReceiver"
+            android:exported="false" />
+
         <!-- Device Admin component. This is the anchor the system uses to
              identify RIY when it is provisioned as the Device Owner. Only the
              system (holder of BIND_DEVICE_ADMIN) may bind it. -->

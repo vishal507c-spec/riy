@@ -23,6 +23,17 @@ in v2.9.3. RIY no longer declares, requests or enables any Accessibility
 Service. Chats, calls and every other app behave normally; adult DNS filtering
 and the 2-hour lock are unchanged.
 
+## UPI payments (Paytm / GPay / PhonePe)
+
+RIY has **no Accessibility Service** — it was removed in v2.9.3 and a build-time
+invariant test fails if one is ever added back. UPI apps that ask you to "turn
+off accessibility" are reacting to the **device-wide VPN**, which RIY uses as
+its filter. To make a payment, open Shield and tap **"Pay now — pause filter for
+10 min"**. That removes the VPN binding and shows a live countdown; protection
+is restored automatically by a system alarm when the window expires (or sooner
+if you tap **Restore protection now**). Rebooting mid-payment does not extend
+the window or leave the filter off for good.
+
 ## How each core piece works
 
 | Component | Purpose |

@@ -20,8 +20,13 @@ class BootReceiver : BroadcastReceiver() {
         ) {
             return
         }
-        val wanted = BlockerStateStore(context).isProtectionWanted()
-        Log.i(TAG, "$action; protectionWanted=$wanted")
+        // A bounded payment pause survives reboot: do NOT restore the VPN
+        // behind the user's back while it is still in force. Re-arm the
+        // system alarm so protection returns automatically at expiry.
+        PaymentPause.rescheduleAfterBoot(context)
+        val paymentPaused = PaymentPause.isActive(context)
+        val wanted = BlockerStateStore(context).isProtectionWanted() && !paymentPaused
+        Log.i(TAG, "$action; protectionWanted=$wanted paymentPaused=$paymentPaused")
 
         // Start the filter FIRST. Full reconciliation can take seconds, and
         // this OEM grants only a short background-start window after boot;

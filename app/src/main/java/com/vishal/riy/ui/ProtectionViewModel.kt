@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.vishal.riy.blocker.BlockerState
 import com.vishal.riy.blocker.BlockerStateStore
 import com.vishal.riy.blocker.BlockerVpnService
+import com.vishal.riy.blocker.PaymentPause
 import com.vishal.riy.protection.ui.DefaultProtectionStateBridge
 import com.vishal.riy.protection.ui.ProtectionUiState
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +46,14 @@ class ProtectionViewModel(application: Application) : AndroidViewModel(applicati
     private val _busy = MutableStateFlow(false)
     val isBusy: StateFlow<Boolean> = _busy.asStateFlow()
 
+    /**
+     * Epoch millis until which the filter is deliberately paused for a UPI
+     * payment, or 0L when no pause is active. Read from the persisted deadline
+     * on every refresh so a process death can never leave a stale UI claim.
+     */
+    private val _paymentPausedUntil = MutableStateFlow(0L)
+    val paymentPausedUntil: StateFlow<Long> = _paymentPausedUntil.asStateFlow()
+
     private var actionStartedAt = 0L
     private var sawInProgress = false
 
@@ -56,7 +65,10 @@ class ProtectionViewModel(application: Application) : AndroidViewModel(applicati
             while (isActive) {
                 // The backend reads (and its own persistence) must not run on
                 // the main thread twice a second.
-                withContext(Dispatchers.IO) { bridge.refresh() }
+                withContext(Dispatchers.IO) {
+                    bridge.refresh()
+                    _paymentPausedUntil.value = PaymentPause.window(getApplication()).pausedUntil
+                }
                 settleBusyState()
                 delay(REFRESH_MS)
             }
@@ -93,6 +105,45 @@ class ProtectionViewModel(application: Application) : AndroidViewModel(applicati
      * can no longer turn the button into a no-op.
      */
     fun fixProtection(context: Context) = startAction(context, recheck = true)
+
+    /**
+     * Bounded "pay now" action. UPI apps such as Paytm refuse a payment while
+     * a device-wide VPN is active and ask for it to be switched off. This
+     * removes the VPN for [PaymentPause.DURATION_MS], then puts it back
+     * automatically. Protection is never left off indefinitely.
+     */
+    fun pauseForPayment(context: Context) {
+        if (_busy.value || state.value.isRestricted || state.value.isRecovering) return
+        if (_paymentPausedUntil.value > System.currentTimeMillis()) return
+
+        // Arm the deadline FIRST: from this instant on, every stray start
+        // (always-on binding, watchdog, sticky restart) is ignored by the
+        // service, so the tunnel cannot come back mid-payment.
+        val window = PaymentPause.start(context.applicationContext)
+        _paymentPausedUntil.value = window.pausedUntil
+        val delivered = BlockerVpnService.pauseForPayment(context.applicationContext)
+        if (!delivered) {
+            PaymentPause.clear(context.applicationContext)
+            _paymentPausedUntil.value = 0L
+            reportFailure(
+                "RIY could not pause the filter. Try again in a moment.",
+                BlockerState.FailureKind.VPN_DISCONNECTED,
+            )
+        }
+    }
+
+    /** Ends a payment pause early and brings the filter straight back. */
+    fun resumeProtection(context: Context) {
+        if (_paymentPausedUntil.value <= 0L || _busy.value) return
+        PaymentPause.clear(context.applicationContext)
+        _paymentPausedUntil.value = 0L
+        startAction(context.applicationContext, recheck = true)
+        runCatching {
+            com.vishal.riy.protection.integrity.ProtectionReconciler.reconcileAll(
+                context.applicationContext, "payment_pause_resumed",
+            )
+        }
+    }
 
     private fun startAction(context: Context, recheck: Boolean) {
         if (!_busy.compareAndSet(false, true)) return // already recovering

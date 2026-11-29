@@ -72,6 +72,7 @@ fun ProtectionScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isBusy by viewModel.isBusy.collectAsStateWithLifecycle()
+    val paymentPausedUntil by viewModel.paymentPausedUntil.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     val vpnConsentLauncher = rememberLauncherForActivityResult(
@@ -88,6 +89,9 @@ fun ProtectionScreen(
     ProtectionScreen(
         state = state,
         isBusy = isBusy,
+        paymentPausedUntil = paymentPausedUntil,
+        onPauseForPayment = { viewModel.pauseForPayment(context) },
+        onResumeProtection = { viewModel.resumeProtection(context) },
         onFixProtection = {
             // Immediate audible/visual acknowledgement, then real work.
             SciFiSound.engage()
@@ -105,6 +109,9 @@ fun ProtectionScreen(
 internal fun ProtectionScreen(
     state: ProtectionUiState,
     isBusy: Boolean = false,
+    paymentPausedUntil: Long = 0L,
+    onPauseForPayment: () -> Unit = {},
+    onResumeProtection: () -> Unit = {},
     onFixProtection: () -> Unit,
     onOpenTracker: () -> Unit,
     modifier: Modifier = Modifier,
@@ -135,8 +142,18 @@ internal fun ProtectionScreen(
         display == ShieldDisplayState.NOT_VERIFIED -> R.string.action_fix_protection
         else -> R.string.action_enable_protection
     }
-    val actionAllowed = !state.isRestricted && !state.isRecovering &&
+    val paymentPauseActive = paymentPausedUntil > System.currentTimeMillis()
+    val pauseSeconds = ((paymentPausedUntil - System.currentTimeMillis()).coerceAtLeast(0L) + 999L) / 1_000L
+    val pauseCountdown = String.format(
+        Locale.getDefault(),
+        "%02d:%02d",
+        pauseSeconds / 60L,
+        pauseSeconds % 60L,
+    )
+    val actionAllowed = !state.isRestricted && !state.isRecovering && !paymentPauseActive &&
         display != ShieldDisplayState.PROTECTED
+    val paymentActionAllowed = !state.isRestricted && !state.isRecovering && !isBusy &&
+        !paymentPauseActive && display != ShieldDisplayState.NOT_PROTECTED
 
     SciFiFrame(
         header = "RIY",
@@ -175,7 +192,7 @@ internal fun ProtectionScreen(
                 highlight = display == ShieldDisplayState.PROTECTED,
             )
 
-            // Exactly one button, and only when something needs attention.
+            // Exactly one primary button, and only when something needs attention.
             if (actionAllowed) {
                 Button(
                     onClick = onFixProtection,
@@ -193,6 +210,62 @@ internal fun ProtectionScreen(
                         fontWeight = FontWeight.Bold,
                     )
                 }
+            }
+
+            // Bounded payment pause. UPI apps refuse a payment while the
+            // device-wide VPN is up, so give the user one explicit, timed way
+            // to take it down — and make the countdown and restore action
+            // impossible to miss.
+            if (paymentPauseActive) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceVariant),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.payment_pause_title),
+                            style = typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = SciFiColors.SolarAmber,
+                        )
+                        Text(
+                            text = stringResource(R.string.payment_pause_detail, pauseCountdown),
+                            style = typography.bodyMedium,
+                        )
+                        Button(
+                            onClick = onResumeProtection,
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Text(stringResource(R.string.action_payment_resume))
+                        }
+                    }
+                }
+            } else if (paymentActionAllowed) {
+                Button(
+                    onClick = onPauseForPayment,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colorScheme.surfaceVariant,
+                        contentColor = colorScheme.onSurfaceVariant,
+                    ),
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_payment_pause),
+                        style = typography.titleSmall,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.payment_pause_note),
+                    style = typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
             }
 
             Card(

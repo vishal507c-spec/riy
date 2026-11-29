@@ -189,6 +189,14 @@
 
     <string name="filter_label_off">Not Enabled</string>
 
+    <!-- Bounded, user-initiated pause for UPI apps that refuse a payment while
+         a device-wide VPN is active. The pause always restores itself. -->
+    <string name="payment_pause_title">Payment mode — filter paused</string>
+    <string name="payment_pause_detail">Protection returns automatically in %1$s.</string>
+    <string name="payment_pause_note">Paytm and other UPI apps block payments while a VPN is on. RIY has no accessibility service.</string>
+    <string name="action_payment_pause">Pay now — pause filter for 10 min</string>
+    <string name="action_payment_resume">Restore protection now</string>
+
     <!-- ============================ Daily Tracker ============================
          Deliberately no levels, XP, recovery stages, dopamine percentages or
          health claims. The tracker reports recorded days and nothing else, and

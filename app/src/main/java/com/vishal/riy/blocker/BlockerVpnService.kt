@@ -148,9 +148,44 @@ class BlockerVpnService : VpnService() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // startForegroundService() requires startForeground() promptly.
-        startForegroundInternal()
-        return when (intent?.action) {
+        val action = intent?.action
+
+        // A payment pause is the ONE condition that deliberately keeps the
+        // tunnel down. Ignore starts from the always-on binding, the watchdog
+        // or sticky redelivery until the bounded window expires; otherwise a
+        // UPI app would see a VPN again mid-payment. The expiry receiver is
+        // the only component that restores protection.
+        if (action != ACTION_PAYMENT_PAUSE && PaymentPause.isActive(this)) {
+            Log.i(TAG, "payment pause active; ignoring start request $action")
+            ProtectionWatchdog.cancel(this)
+            stopSelf()
+            return android.app.Service.START_NOT_STICKY
+        }
+
+        // A stop-like action must not flash a foreground notification.
+        if (action != ACTION_PAYMENT_PAUSE) {
+            // startForegroundService() requires startForeground() promptly.
+            startForegroundInternal()
+        }
+        return when (action) {
+            ACTION_PAYMENT_PAUSE -> {
+                // Temporary, bounded OFF path for UPI payments. Unlike
+                // ACTION_STOP the user's persisted ON choice is PRESERVED:
+                // PaymentPauseReceiver puts everything back when the window
+                // expires. No lock deadline or uninstall protection is touched.
+                Log.i(TAG, "payment pause: tearing down the VPN tunnel")
+                com.vishal.riy.admin.AlwaysOnVpn.clear(this)
+                ProtectionWatchdog.cancel(this)
+                stopFiltering()
+                EncryptedDnsPolicy.clear(this)
+                runCatching {
+                    com.vishal.riy.protection.integrity.ProtectionReconciler
+                        .restoreAll(this, "payment_pause")
+                }.onFailure { e ->
+                    Log.w(TAG, "payment pause restore failed: ${e.message}")
+                }
+                android.app.Service.START_NOT_STICKY
+            }
             ACTION_STOP -> {
                 // Explicit OFF path only. A reboot, task kill or transient
                 // revocation must never land here.
@@ -906,6 +941,9 @@ class BlockerVpnService : VpnService() {
         private const val TAG = "BlockerVpn"
         const val ACTION_START = "com.vishal.riy.blocker.ACTION_START"
         const val ACTION_STOP = "com.vishal.riy.blocker.ACTION_STOP"
+
+        /** Bounded tunnel teardown so UPI apps can pay; auto-restored by alarm. */
+        const val ACTION_PAYMENT_PAUSE = "com.vishal.riy.blocker.ACTION_PAYMENT_PAUSE"
         /** Full tear-down + re-establish + real self-test (user "Fix protection"). */
         const val ACTION_RECHECK = "com.vishal.riy.blocker.ACTION_RECHECK"
         /** Self-test only when the filter is up; no tunnel interruption. */
@@ -1035,6 +1073,23 @@ class BlockerVpnService : VpnService() {
                 true
             }.getOrElse {
                 Log.w(TAG, "could not deliver $action: ${it.message}")
+                false
+            }
+        }
+
+        /**
+         * Temporarily removes the device-wide VPN so a UPI payment can go
+         * through. The caller must have already armed [PaymentPause.start];
+         * [PaymentPauseReceiver] restores protection when it expires.
+         */
+        fun pauseForPayment(context: Context): Boolean {
+            val intent = Intent(context, BlockerVpnService::class.java)
+                .setAction(ACTION_PAYMENT_PAUSE)
+            return runCatching {
+                context.startService(intent)
+                true
+            }.getOrElse {
+                Log.w(TAG, "could not deliver $ACTION_PAYMENT_PAUSE: ${it.message}")
                 false
             }
         }
