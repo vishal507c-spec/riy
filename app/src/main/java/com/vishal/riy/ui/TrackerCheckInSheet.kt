@@ -58,7 +58,6 @@ fun TrackerCheckInSheet(
     var note by remember(epochDay) { mutableStateOf(existingNote.orEmpty()) }
 
     SciFiFrame(
-        header = "RIY",
         headerColor = SciFiColors.GoGreen,
         modifier = modifier,
     ) {
@@ -69,19 +68,6 @@ fun TrackerCheckInSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AppHeader(
-                title = stringResource(R.string.tracker_greeting),
-                subtitle = stringResource(R.string.tracker_date_hint),
-                trailing = {
-                    Text(
-                        text = "‹",
-                        style = typography.headlineMedium,
-                        color = colorScheme.primary,
-                        modifier = Modifier.clickable(onClick = onDismiss).padding(horizontal = 12.dp),
-                    )
-                },
-            )
-
             SectionCard {
                 Text(
                     text = stringResource(R.string.tracker_question),

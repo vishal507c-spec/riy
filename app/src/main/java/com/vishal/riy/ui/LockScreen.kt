@@ -53,7 +53,6 @@ fun LockScreen(
     val alert = if (state.enforcementMismatch) SciFiColors.AlertRed else SciFiColors.Plasma
 
     SciFiFrame(
-        header = "RIY // DEVICE RESTRICTED",
         headerColor = alert,
         modifier = modifier.background(colorScheme.background),
     ) {
@@ -66,11 +65,6 @@ fun LockScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                AppHeader(
-                    title = stringResource(R.string.app_name),
-                    subtitle = stringResource(R.string.shield_subtitle),
-                )
-
                 Box(
                     modifier = Modifier
                         .size(78.dp)

@@ -65,14 +65,12 @@ import java.util.TimeZone
 @Composable
 fun TrackerScreen(
     state: TrackerUiState,
-    onBack: () -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onDayClick: (Long) -> Unit,
     onSetToday: (TrackerStatus?) -> Unit,
     onUndo: () -> Unit,
     onDeleteRecord: (Long) -> Unit,
-    onExportCsv: () -> Unit,
     onConfirmationShown: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -88,21 +86,6 @@ fun TrackerScreen(
                 .padding(horizontal = AppUI.ScreenPadding, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(AppUI.SectionGap),
         ) {
-            AppHeader(
-                title = stringResource(R.string.tracker_title),
-                subtitle = stringResource(R.string.tracker_entry_subtitle),
-                trailing = {
-                    Text(
-                        text = "‹",
-                        style = typography.headlineMedium,
-                        color = colorScheme.primary,
-                        modifier = Modifier
-                            .clickable(onClick = onBack)
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
-                    )
-                },
-            )
-
             state.savedConfirmation?.let {
                 LaunchedEffect(it) {
                     kotlinx.coroutines.delay(2_500)
@@ -134,7 +117,6 @@ fun TrackerScreen(
                 onDelete = onDeleteRecord,
             )
 
-            SettingsCard(onExportCsv = onExportCsv)
         }
     }
 }
@@ -611,30 +593,6 @@ private fun RecentHistoryCard(
                     Text(stringResource(R.string.tracker_cancel))
                 }
             },
-        )
-    }
-}
-
-/** E. Settings — export only. No privacy text and no destructive reset. */
-@Composable
-private fun SettingsCard(onExportCsv: () -> Unit) {
-    SectionCard(container = Color(0xFF141414)) {
-        OutlinedButton(
-            onClick = onExportCsv,
-            modifier = Modifier.fillMaxWidth().height(48.dp),
-            shape = AppUI.CardRadius,
-        ) {
-            Text(
-                text = stringResource(R.string.tracker_export_csv),
-                style = typography.titleSmall,
-                color = colorScheme.onSurface,
-            )
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.tracker_export_hint),
-            style = typography.bodySmall,
-            color = colorScheme.onSurfaceVariant,
         )
     }
 }

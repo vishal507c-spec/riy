@@ -136,7 +136,6 @@ fun RiyApp(openCheckInOnStart: Boolean = false) {
 
                     AppScreen.TRACKER -> TrackerScreen(
                         state = trackerState,
-                        onBack = { screen = AppScreen.MAIN },
                         onPreviousMonth = trackerViewModel::previousMonth,
                         onNextMonth = trackerViewModel::nextMonth,
                         onDayClick = { day ->
@@ -146,7 +145,6 @@ fun RiyApp(openCheckInOnStart: Boolean = false) {
                         onSetToday = trackerViewModel::setToday,
                         onUndo = { trackerViewModel.undoLast() },
                         onDeleteRecord = { trackerViewModel.delete(it) },
-                        onExportCsv = { trackerViewModel.exportCsv() },
                         onConfirmationShown = trackerViewModel::clearConfirmation,
                     )
 

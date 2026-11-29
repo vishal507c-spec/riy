@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.vishal.riy.BuildConfig
 import com.vishal.riy.R
 import com.vishal.riy.blocker.ShieldStatus
 import com.vishal.riy.protection.ui.ProtectionUiState
@@ -156,7 +155,6 @@ internal fun ProtectionScreen(
         !paymentPauseActive && display != ShieldDisplayState.NOT_PROTECTED
 
     SciFiFrame(
-        header = "RIY",
         headerColor = SciFiColors.NeonCyan,
         modifier = modifier,
     ) {
@@ -169,18 +167,6 @@ internal fun ProtectionScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Spacer(Modifier.height(18.dp))
-
-            AppHeader(
-                title = stringResource(R.string.shield_title),
-                subtitle = stringResource(R.string.shield_subtitle),
-                trailing = {
-                    Text(
-                        text = BuildConfig.VERSION_NAME,
-                        style = typography.labelSmall,
-                        color = SciFiColors.Telemetry,
-                    )
-                },
-            )
 
             StatusHero(
                 icon = icon,

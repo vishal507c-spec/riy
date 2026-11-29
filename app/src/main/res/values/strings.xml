@@ -250,9 +250,6 @@
     <string name="tracker_history_delete_confirm">Delete this record?</string>
     <string name="tracker_history_edit">Edit</string>
 
-    <!-- Data export only -->
-    <string name="tracker_export_csv">Export data</string>
-
     <!-- Tracker insights: honest counts only, never scores or health claims. -->
     <string name="tracker_insight_week_no">Clean days this week</string>
     <string name="tracker_insight_answered">Days answered (last 14)</string>
@@ -320,8 +317,6 @@
     <string name="tracker_minute">Minute</string>
     <string name="tracker_cancel">Cancel</string>
     <string name="tracker_confirm">Yes, do it</string>
-    <string name="tracker_export_hint">Opens the share menu as a CSV file. Nothing leaves your phone until you pick an app.</string>
-    <string name="tracker_export_failed">Sharing is not available right now</string>
 
     <string name="tracker_greeting">Daily check-in</string>
     <string name="tracker_question">How did that day go?</string>
