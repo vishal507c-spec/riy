@@ -250,9 +250,7 @@
     <string name="tracker_history_delete_confirm">Delete this record?</string>
     <string name="tracker_history_edit">Edit</string>
 
-    <!-- Privacy and data -->
-    <string name="tracker_privacy_title">PRIVACY</string>
-    <string name="tracker_privacy_body">Your tracker history is part of RIY\'s existing Google Drive backup. Nothing is shared unless you choose to export.</string>
+    <!-- Data export only -->
     <string name="tracker_export_csv">Export data</string>
 
     <!-- Tracker insights: honest counts only, never scores or health claims. -->
@@ -324,13 +322,6 @@
     <string name="tracker_confirm">Yes, do it</string>
     <string name="tracker_export_hint">Opens the share menu as a CSV file. Nothing leaves your phone until you pick an app.</string>
     <string name="tracker_export_failed">Sharing is not available right now</string>
-
-    <!-- Fresh start: wipe every record and setting, then track again from today. -->
-    <string name="tracker_reset_title">Start fresh from today</string>
-    <string name="tracker_reset_body">Clear all saved days, your streak and settings, then begin tracking again from today. This cannot be undone.</string>
-    <string name="tracker_reset_button">Clear all data &amp; start today</string>
-    <string name="tracker_reset_confirm_body">Delete every saved day and setting? A fresh tracker starts from today. This cannot be undone.</string>
-    <string name="tracker_reset_confirm">Delete everything</string>
 
     <string name="tracker_greeting">Daily check-in</string>
     <string name="tracker_question">How did that day go?</string>

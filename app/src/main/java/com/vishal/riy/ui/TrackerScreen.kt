@@ -73,7 +73,6 @@ fun TrackerScreen(
     onUndo: () -> Unit,
     onDeleteRecord: (Long) -> Unit,
     onExportCsv: () -> Unit,
-    onResetAll: () -> Unit,
     onConfirmationShown: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -135,10 +134,7 @@ fun TrackerScreen(
                 onDelete = onDeleteRecord,
             )
 
-            SettingsCard(
-                onExportCsv = onExportCsv,
-                onResetAll = onResetAll,
-            )
+            SettingsCard(onExportCsv = onExportCsv)
         }
     }
 }
@@ -619,24 +615,10 @@ private fun RecentHistoryCard(
     }
 }
 
-/** E. Settings — privacy disclosure, export and the full fresh-start reset. */
+/** E. Settings — export only. No privacy text and no destructive reset. */
 @Composable
-private fun SettingsCard(
-    onExportCsv: () -> Unit,
-    onResetAll: () -> Unit,
-) {
-    var pendingReset by remember { mutableStateOf(false) }
-
+private fun SettingsCard(onExportCsv: () -> Unit) {
     SectionCard(container = Color(0xFF141414)) {
-        SectionLabel(stringResource(R.string.tracker_privacy_title))
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.tracker_privacy_body),
-            style = typography.bodySmall,
-            color = colorScheme.onSurfaceVariant,
-        )
-
-        Spacer(Modifier.height(16.dp))
         OutlinedButton(
             onClick = onExportCsv,
             modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -653,49 +635,6 @@ private fun SettingsCard(
             text = stringResource(R.string.tracker_export_hint),
             style = typography.bodySmall,
             color = colorScheme.onSurfaceVariant,
-        )
-
-        Spacer(Modifier.height(20.dp))
-        SectionLabel(stringResource(R.string.tracker_reset_title))
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.tracker_reset_body),
-            style = typography.bodySmall,
-            color = colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(10.dp))
-        OutlinedButton(
-            onClick = { pendingReset = true },
-            modifier = Modifier.fillMaxWidth().height(48.dp),
-            shape = AppUI.CardRadius,
-            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                contentColor = colorScheme.error,
-            ),
-        ) {
-            Text(
-                text = stringResource(R.string.tracker_reset_button),
-                style = typography.titleSmall,
-                color = colorScheme.error,
-            )
-        }
-    }
-
-    if (pendingReset) {
-        AlertDialog(
-            onDismissRequest = { pendingReset = false },
-            title = { Text(stringResource(R.string.tracker_reset_title)) },
-            text = { Text(stringResource(R.string.tracker_reset_confirm_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    pendingReset = false
-                    onResetAll()
-                }) { Text(stringResource(R.string.tracker_reset_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingReset = false }) {
-                    Text(stringResource(R.string.tracker_cancel))
-                }
-            },
         )
     }
 }
