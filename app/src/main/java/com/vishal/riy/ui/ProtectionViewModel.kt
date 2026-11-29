@@ -147,6 +147,10 @@ class ProtectionViewModel(application: Application) : AndroidViewModel(applicati
 
     private fun startAction(context: Context, recheck: Boolean) {
         if (!_busy.compareAndSet(false, true)) return // already recovering
+        if (PaymentPause.isActive(context.applicationContext)) {
+            _busy.value = false
+            return // a payment is in progress; the expiry alarm restores us
+        }
         actionStartedAt = System.currentTimeMillis()
         sawInProgress = false
         viewModelScope.launch(Dispatchers.IO) {

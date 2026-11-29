@@ -74,9 +74,25 @@ object BlockedAppPolicy {
     /** WhatsApp's package identity — never hidden or suspended by RIY. */
     const val WHATSAPP_PACKAGE: String = "com.whatsapp"
 
+    /**
+     * UPI/wallet apps must stay launchable at all times. A suspended payment
+     * app looks like a security violation to its own SDK, so a payment can
+     * fail even when RIY's filter is paused. These identities are an EXEMPTION
+     * from hiding/suspension only — they do not widen the lock-task allowlist
+     * by themselves (wallets are already discovered through the UPI scheme).
+     */
+    val PAYMENT_APP_PACKAGES: Set<String> = setOf(
+        "com.paytm",                              // Paytm
+        "com.paytm.pg",                           // Paytm Payments Bank / PG
+        "com.google.android.apps.nbu.paisa.user", // Google Pay
+        "com.phonepe.app",                        // PhonePe
+    )
+
     /** True when [packageName] must NEVER be hidden or suspended by RIY. */
-    fun isSuspensionExemptPackage(packageName: String): Boolean =
-        packageName.trim() == WHATSAPP_PACKAGE
+    fun isSuspensionExemptPackage(packageName: String): Boolean {
+        val pkg = packageName.trim()
+        return pkg == WHATSAPP_PACKAGE || PAYMENT_APP_PACKAGES.contains(pkg)
+    }
 
     // ------------------------------------------------------------ TERABOX
     // BLOCKED during protection. Resolved by metadata, not by one name alone.

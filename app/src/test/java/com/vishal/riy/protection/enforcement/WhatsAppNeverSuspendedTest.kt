@@ -202,8 +202,12 @@ class WhatsAppNeverSuspendedTest {
     // ---------------------------------------------------------------- policy
 
     @Test
-    fun `suspension exemption names whatsapp only`() {
+    fun `suspension exemption covers whatsapp and UPI apps only`() {
         assertTrue(BlockedAppPolicy.isSuspensionExemptPackage("com.whatsapp"))
+        assertTrue(BlockedAppPolicy.isSuspensionExemptPackage("com.paytm"))
+        assertTrue(BlockedAppPolicy.isSuspensionExemptPackage("com.paytm.pg"))
+        assertTrue(BlockedAppPolicy.isSuspensionExemptPackage("com.google.android.apps.nbu.paisa.user"))
+        assertTrue(BlockedAppPolicy.isSuspensionExemptPackage("com.phonepe.app"))
         assertFalse(BlockedAppPolicy.isSuspensionExemptPackage("com.flextech.client.terabox"))
         assertFalse(BlockedAppPolicy.isSuspensionExemptPackage("com.sideload.sneaky"))
         assertFalse(BlockedAppPolicy.isSuspensionExemptPackage("com.vishal.riy"))

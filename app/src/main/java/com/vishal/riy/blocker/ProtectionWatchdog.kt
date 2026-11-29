@@ -104,6 +104,15 @@ class ProtectionWatchdogReceiver : BroadcastReceiver() {
             return
         }
 
+        // During a bounded payment pause the watchdog must NOT re-bind the
+        // always-on VPN: that would bring the tunnel straight back while a UPI
+        // payment is in progress. The payment-expiry alarm is the restore path.
+        if (PaymentPause.isActive(context)) {
+            Log.i(TAG, "payment pause active; watchdog idle")
+            ProtectionWatchdog.cancel(context)
+            return
+        }
+
         // Re-assert the Device Owner binding on every check: this also repairs
         // a policy that an OEM update or another admin cleared.
         com.vishal.riy.admin.AlwaysOnVpn.apply(context)

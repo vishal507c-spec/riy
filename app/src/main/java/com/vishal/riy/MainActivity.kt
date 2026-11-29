@@ -299,6 +299,15 @@ class MainActivity : AppCompatActivity() {
         val wanted = BlockerStateStore(this).isProtectionWanted()
         if (!wanted) return
 
+        // A payment pause is a deliberate, bounded exception. WITHOUT this
+        // guard, returning to RIY from Paytm re-applied the always-on VPN
+        // binding and re-armed the watchdog, so the tunnel came straight back
+        // and the payment was blocked again.
+        if (com.vishal.riy.blocker.PaymentPause.isActive(this)) {
+            com.vishal.riy.blocker.ProtectionWatchdog.cancel(this)
+            return
+        }
+
         // Keep the system-level binding healthy even when the in-memory phase
         // already says CONNECTED: after an OEM update the Device Owner policy
         // can be lost while the tunnel is still up, and the next reboot would

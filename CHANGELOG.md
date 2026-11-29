@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.2 - 2026-11-29
+- Fixed the payment pause being undone by RIY's own self-heal: returning to the app or a watchdog tick no longer re-applies the always-on VPN while a UPI payment is in progress.
+- Paytm, Paytm Payments Bank, Google Pay and PhonePe are now permanently exempt from hide/suspend hardening, so a payment app can never be left disabled by protection.
+- "Fix protection" is also ignored during a payment pause; the expiry alarm is the only restore path.
+
 ## v3.12.1 - 2026-11-29
 - Removed the top R-logo/headline strip from every screen, and removed the Export data button (the settings card is gone entirely).
 
