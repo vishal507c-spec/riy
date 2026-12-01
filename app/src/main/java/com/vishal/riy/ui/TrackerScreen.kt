@@ -77,7 +77,7 @@ fun TrackerScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(SciFiColors.Void),
     ) {
         Column(
             modifier = Modifier
@@ -93,6 +93,15 @@ fun TrackerScreen(
                 }
                 SavedBanner(onUndo = onUndo)
             }
+
+            Text(
+                text = "INNER  FLAME",
+                style = typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = SciFiColors.Telemetry,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
 
             FlameHeroCard(state = state)
 
@@ -123,7 +132,7 @@ fun TrackerScreen(
 
 @Composable
 private fun SavedBanner(onUndo: () -> Unit) {
-    SectionCard(container = Color(0xFF141414)) {
+    SectionCard(container = SciFiColors.Console) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -154,7 +163,7 @@ private fun SavedBanner(onUndo: () -> Unit) {
 @Composable
 private fun FlameHeroCard(state: TrackerUiState) {
     val stats = state.stats
-    SectionCard(container = Color(0xFF141414)) {
+    SectionCard(container = SciFiColors.Console) {
         SectionLabel(stringResource(R.string.tracker_flame_title))
         Spacer(Modifier.height(8.dp))
 
@@ -252,7 +261,7 @@ private fun DailyCheckInCard(
     todayStatus: TrackerStatus?,
     onSetToday: (TrackerStatus?) -> Unit,
 ) {
-    SectionCard(container = Color(0xFF141414)) {
+    SectionCard(container = SciFiColors.Console) {
         SectionLabel(stringResource(R.string.tracker_today_label))
         Spacer(Modifier.height(6.dp))
         Text(
@@ -324,7 +333,7 @@ private fun AnswerButton(
         modifier = modifier
             .height(52.dp)
             .background(
-                if (selected) accent.copy(alpha = 0.22f) else Color(0xFF1A1A1A),
+                if (selected) accent.copy(alpha = 0.22f) else SciFiColors.Hull,
                 AppUI.CardRadius,
             )
             .border(
@@ -353,7 +362,7 @@ private fun MonthlyOverviewCard(state: TrackerUiState) {
     val notRecorded = pastDays.count { it.status == null }
     val recorded = noLeak + leak
 
-    SectionCard(container = Color(0xFF141414)) {
+    SectionCard(container = SciFiColors.Console) {
         SectionLabel(stringResource(R.string.tracker_monthly_overview_title))
         Spacer(Modifier.height(6.dp))
         Text(
@@ -406,7 +415,7 @@ private fun ActivityCalendar(
     onNextMonth: () -> Unit,
     onDayClick: (Long) -> Unit,
 ) {
-    SectionCard(container = Color(0xFF141414)) {
+    SectionCard(container = SciFiColors.Console) {
         SectionLabel(stringResource(R.string.tracker_calendar_header))
         Spacer(Modifier.height(10.dp))
         Row(
@@ -463,7 +472,7 @@ private fun RowScope.DayCell(day: TrackerCalendarDay, today: Long, onClick: () -
         TrackerStatus.NO -> SciFiColors.GoGreen to SciFiColors.GoGreen
         TrackerStatus.YES -> SciFiColors.SolarAmber to SciFiColors.SolarAmber
         TrackerStatus.UNKNOWN -> colorScheme.onSurfaceVariant to colorScheme.onSurfaceVariant
-        null -> Color(0xFF1A1A1A) to Color(0xFF2A2A2A)
+        null -> SciFiColors.Hull to SciFiColors.Console
     }
     val ring = if (day.isToday) SciFiColors.NeonCyan else border
     Box(
@@ -524,7 +533,7 @@ private fun RecentHistoryCard(
     onDelete: (Long) -> Unit,
 ) {
     var pendingDelete by remember { mutableStateOf<Long?>(null) }
-    SectionCard(container = Color(0xFF141414)) {
+    SectionCard(container = SciFiColors.Console) {
         SectionLabel(stringResource(R.string.tracker_history_title))
         Spacer(Modifier.height(8.dp))
         if (history.isEmpty()) {

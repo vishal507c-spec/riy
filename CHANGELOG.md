@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.13.0 - 2026-12-01
+- Removed the "Pay now — pause filter for 10 min" button and countdown from the Shield screen: the shield stays a single-purpose protection surface; payment pause backend is retained.
+- Polished the Inner Flame tracker: consistent navy surfaces, professional header, improved calendar/answer buttons.
+
 ## v3.12.2 - 2026-11-29
 - Fixed the payment pause being undone by RIY's own self-heal: returning to the app or a watchdog tick no longer re-applies the always-on VPN while a UPI payment is in progress.
 - Paytm, Paytm Payments Bank, Google Pay and PhonePe are now permanently exempt from hide/suspend hardening, so a payment app can never be left disabled by protection.

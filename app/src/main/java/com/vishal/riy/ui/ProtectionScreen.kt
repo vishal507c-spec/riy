@@ -24,13 +24,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
@@ -41,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -62,6 +64,9 @@ import java.util.Locale
  * RIY Shield home — four truthful states, one actionable button, no duplicate
  * status cards. PROTECTED is reachable only after a passing self-test; a
  * running-but-unproven tunnel is NOT VERIFIED, never green.
+ *
+ * The payment-pause ("10 min break") control is intentionally NOT shown here:
+ * the shield screen stays a single-purpose protection surface.
  */
 @Composable
 fun ProtectionScreen(
@@ -71,7 +76,6 @@ fun ProtectionScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isBusy by viewModel.isBusy.collectAsStateWithLifecycle()
-    val paymentPausedUntil by viewModel.paymentPausedUntil.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     val vpnConsentLauncher = rememberLauncherForActivityResult(
@@ -88,9 +92,6 @@ fun ProtectionScreen(
     ProtectionScreen(
         state = state,
         isBusy = isBusy,
-        paymentPausedUntil = paymentPausedUntil,
-        onPauseForPayment = { viewModel.pauseForPayment(context) },
-        onResumeProtection = { viewModel.resumeProtection(context) },
         onFixProtection = {
             // Immediate audible/visual acknowledgement, then real work.
             SciFiSound.engage()
@@ -108,9 +109,6 @@ fun ProtectionScreen(
 internal fun ProtectionScreen(
     state: ProtectionUiState,
     isBusy: Boolean = false,
-    paymentPausedUntil: Long = 0L,
-    onPauseForPayment: () -> Unit = {},
-    onResumeProtection: () -> Unit = {},
     onFixProtection: () -> Unit,
     onOpenTracker: () -> Unit,
     modifier: Modifier = Modifier,
@@ -141,18 +139,8 @@ internal fun ProtectionScreen(
         display == ShieldDisplayState.NOT_VERIFIED -> R.string.action_fix_protection
         else -> R.string.action_enable_protection
     }
-    val paymentPauseActive = paymentPausedUntil > System.currentTimeMillis()
-    val pauseSeconds = ((paymentPausedUntil - System.currentTimeMillis()).coerceAtLeast(0L) + 999L) / 1_000L
-    val pauseCountdown = String.format(
-        Locale.getDefault(),
-        "%02d:%02d",
-        pauseSeconds / 60L,
-        pauseSeconds % 60L,
-    )
-    val actionAllowed = !state.isRestricted && !state.isRecovering && !paymentPauseActive &&
+    val actionAllowed = !state.isRestricted && !state.isRecovering &&
         display != ShieldDisplayState.PROTECTED
-    val paymentActionAllowed = !state.isRestricted && !state.isRecovering && !isBusy &&
-        !paymentPauseActive && display != ShieldDisplayState.NOT_PROTECTED
 
     SciFiFrame(
         headerColor = SciFiColors.NeonCyan,
@@ -164,9 +152,18 @@ internal fun ProtectionScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(6.dp))
+
+            // App wordmark — calm, monospaced, never a status claim.
+            Text(
+                text = "RIY  SHIELD",
+                style = typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = SciFiColors.Telemetry,
+                textAlign = TextAlign.Center,
+            )
 
             StatusHero(
                 icon = icon,
@@ -182,13 +179,14 @@ internal fun ProtectionScreen(
             if (actionAllowed) {
                 Button(
                     onClick = onFixProtection,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
                     enabled = display != ShieldDisplayState.CHECKING,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SciFiColors.NeonCyan,
                         contentColor = SciFiColors.Void,
                     ),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
                 ) {
                     Text(
                         text = stringResource(actionLabelRes),
@@ -198,75 +196,28 @@ internal fun ProtectionScreen(
                 }
             }
 
-            // Bounded payment pause. UPI apps refuse a payment while the
-            // device-wide VPN is up, so give the user one explicit, timed way
-            // to take it down — and make the countdown and restore action
-            // impossible to miss.
-            if (paymentPauseActive) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceVariant),
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.payment_pause_title),
-                            style = typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = SciFiColors.SolarAmber,
-                        )
-                        Text(
-                            text = stringResource(R.string.payment_pause_detail, pauseCountdown),
-                            style = typography.bodyMedium,
-                        )
-                        Button(
-                            onClick = onResumeProtection,
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Text(stringResource(R.string.action_payment_resume))
-                        }
-                    }
-                }
-            } else if (paymentActionAllowed) {
-                Button(
-                    onClick = onPauseForPayment,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colorScheme.surfaceVariant,
-                        contentColor = colorScheme.onSurfaceVariant,
-                    ),
-                ) {
-                    Text(
-                        text = stringResource(R.string.action_payment_pause),
-                        style = typography.titleSmall,
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.payment_pause_note),
-                    style = typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-
-            Card(
+            ElevatedCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onOpenTracker),
                 shape = AppUI.CardRadius,
-                colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceVariant),
+                colors = CardDefaults.elevatedCardColors(containerColor = colorScheme.surfaceVariant),
+                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = "🔥", style = typography.headlineSmall)
-                    Spacer(Modifier.width(12.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(SciFiColors.CyanDepth),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(text = "🔥", style = typography.headlineSmall)
+                    }
+                    Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.tracker_entry_title),
@@ -279,11 +230,11 @@ internal fun ProtectionScreen(
                             color = colorScheme.onSurfaceVariant,
                         )
                     }
-                    Text("›", fontSize = 26.sp, color = SciFiColors.NeonCyan)
+                    Text("›", fontSize = 28.sp, color = SciFiColors.NeonCyan, fontWeight = FontWeight.Bold)
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
         }
     }
 }
@@ -308,29 +259,37 @@ private fun StatusHero(
         ),
         label = "pulse",
     )
-    Card(
+    ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceVariant),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.elevatedCardColors(containerColor = colorScheme.surfaceVariant),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(color.copy(alpha = 0.10f), Color.Transparent),
+                    ),
+                )
+                .padding(26.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val scale = if (highlight) pulse else 1f
             Box(
                 modifier = Modifier
-                    .size(84.dp)
+                    .size(92.dp)
                     .clip(CircleShape)
-                    .background(SciFiColors.CyanDepth.copy(alpha = if (highlight) 0.9f else 0.55f)),
+                    .background(SciFiColors.CyanDepth.copy(alpha = if (highlight) 0.95f else 0.6f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = if (highlight) color else colorScheme.onSurface,
-                    modifier = Modifier.size((44 * scale).dp),
+                    modifier = Modifier.size((48 * scale).dp),
                 )
             }
             Text(
