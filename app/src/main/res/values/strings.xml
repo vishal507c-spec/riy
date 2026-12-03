@@ -228,7 +228,7 @@
     <string name="tracker_trend_end">Today</string>
     <string name="tracker_unrecorded_note">%1$d day(s) in this period have no entry. They are not counted as either kind of day.</string>
 
-    <string name="tracker_calendar_header">YOUR MONTH</string>
+    <string name="tracker_calendar_header">THIS MONTH</string>
     <string name="tracker_calendar_hint">Tap a day to change it. A dot means that day has a note.</string>
     <string name="tracker_back">Back</string>
     <string name="tracker_saved">Saved</string>
@@ -421,5 +421,64 @@
     <string name="usb_action_retry">Retry</string>
     <string name="usb_command_copied">Command copied</string>
     <string name="usb_checked_connection">Connection checked</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_flame">Inner Flame</string>
+    <string name="nav_protection">Protection</string>
+    <string name="nav_blockers">Blockers</string>
+
+    <!-- BLOCKERS: permanent websites + scheduled apps. -->
+    <string name="blockers_title">BLOCKERS</string>
+    <string name="blockers_subtitle">Sites and apps you choose to keep closed.</string>
+
+    <string name="blockers_websites_title">WEBSITES</string>
+    <string name="blockers_websites_desc">Add a site once. Every browser is blocked until you remove it.</string>
+    <string name="blockers_website_hint">Website or link</string>
+    <string name="blockers_website_add">Block site</string>
+    <string name="blockers_website_saved">SAVED SITES</string>
+    <string name="blockers_website_empty">No websites added yet.</string>
+    <string name="blockers_website_remove">Remove</string>
+    <string name="blockers_website_added">Added %1$s</string>
+    <string name="blockers_website_exists">%1$s is already blocked.</string>
+    <string name="blockers_website_invalid">Enter a valid website, for example instagram.com.</string>
+    <string name="blockers_website_active">The Shield filter is blocking these sites now.</string>
+    <string name="blockers_website_inactive">The Shield is off. Saved sites will be blocked when you turn it on.</string>
+    <string name="blockers_website_subdomains">Matches the exact site and every subdomain.</string>
+    <string name="blockers_website_count">Sites saved: %1$d</string>
+
+    <string name="blockers_apps_title">APPS</string>
+    <string name="blockers_apps_desc">Choose a daily closed window. The app opens normally outside it.</string>
+    <string name="blockers_apps_owner_required">Device Owner required</string>
+    <string name="blockers_apps_owner_detail">Android only lets a Device Owner suspend another app. This phone is not set up with RIY as Device Owner, so strong app blocking cannot be enforced.</string>
+    <string name="blockers_apps_owner_how">One-time setup on a computer: adb shell dpm set-device-owner com.vishal.riy/.admin.RiyDeviceAdminReceiver</string>
+    <string name="blockers_apps_no_apps">No apps selected. Add at least one app.</string>
+    <string name="blockers_apps_add">Add app</string>
+    <string name="blockers_apps_add_title">Choose apps</string>
+    <string name="blockers_apps_search">Search apps</string>
+    <string name="blockers_apps_system_excluded">Phone, emergency, keyboard, wallets and Telegram can never be blocked.</string>
+    <string name="blockers_apps_window_title">CLOSED WINDOW</string>
+    <string name="blockers_apps_from">From</string>
+    <string name="blockers_apps_to">To</string>
+    <string name="blockers_apps_next_day">next day</string>
+    <string name="blockers_apps_enabled">Use this schedule</string>
+    <string name="blockers_apps_window_invalid">Choose two different times.</string>
+    <string name="blockers_apps_blocked_now">Blocked now</string>
+    <string name="blockers_apps_allowed_now">Allowed now</string>
+    <string name="blockers_apps_blocked_until">The app cannot open until %1$s.</string>
+    <string name="blockers_apps_allowed_until">The app opens normally. It closes at %1$s.</string>
+    <string name="blockers_apps_verified">Confirmed by Android: %1$d of %2$d app(s) suspended.</string>
+    <string name="blockers_apps_not_verified">Android did not confirm the suspension. Check the selected apps.</string>
+    <string name="blockers_apps_restricted">Paused during the Shield lock</string>
+    <string name="blockers_apps_restricted_detail">The Shield lock already closes every app. This schedule resumes automatically when the lock ends.</string>
+    <string name="blockers_apps_off">Off</string>
+    <string name="blockers_apps_off_detail">Choose apps and a closed window, then turn it on.</string>
+    <string name="blockers_apps_exact_delayed">Exact timing is not allowed, so Android may start or end the window a few minutes late.</string>
+    <string name="blockers_apps_exact_allow">Allow exact timing</string>
+    <string name="blockers_apps_remove">Remove</string>
+    <string name="blockers_apps_count">Apps selected: %1$d</string>
+    <string name="blockers_apps_loading">Loading apps…</string>
+    <string name="blockers_apps_empty_catalog">No other launchable apps found.</string>
+    <string name="blockers_apps_save">Save</string>
+    <string name="blockers_apps_cancel">Cancel</string>
 
 </resources>

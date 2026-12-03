@@ -65,6 +65,15 @@ class BootReceiver : BroadcastReceiver() {
         } catch (e: Exception) {
             Log.e(TAG, "boot reconciliation failed", e)
         }
+
+        // The scheduled app blocker is independent of the VPN. Re-apply its
+        // current window and re-arm the next boundary after every boot/update.
+        runCatching {
+            com.vishal.riy.blocker.appblock.AppBlockEnforcer.apply(context)
+            com.vishal.riy.blocker.appblock.AppBlockScheduler.schedule(context)
+        }.onFailure { e ->
+            Log.w(TAG, "app-block schedule restore failed: ${e.message}")
+        }
     }
 
     private companion object {

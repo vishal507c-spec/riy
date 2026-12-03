@@ -2,6 +2,7 @@ package com.vishal.riy.blocker
 
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
 import android.net.Network
@@ -79,6 +80,24 @@ class BlockerVpnService : VpnService() {
      * full restart. */
     private var loadedRuleCount = 0
 
+    /**
+     * The user's permanent website rules. They are separate from the adult
+     * blocklist: a match is answered locally but is NEVER handed to the
+     * detection pipeline, so a focus choice cannot arm the 2-hour lock.
+     */
+    @Volatile
+    private var siteRules = SiteBlockMatcher(emptyList())
+
+    private val siteStore by lazy { SiteBlockStore(this) }
+
+    private val siteRulesListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key == SiteBlockStore.KEY_SITES) {
+                siteRules = SiteBlockMatcher(siteStore.sites())
+                Log.i(TAG, "website rules reloaded (${siteRules.ruleCount})")
+            }
+        }
+
     private var pendingVerification: Runnable? = null
     private var pendingNetworkReverify: Runnable? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
@@ -143,6 +162,8 @@ class BlockerVpnService : VpnService() {
         super.onCreate()
         Log.i(TAG, "service created")
         BlockerState.restoreVerifiedAt(BlockerStateStore(this).lastVerifiedAt.takeIf { it > 0L })
+        siteRules = SiteBlockMatcher(siteStore.sites())
+        siteStore.registerListener(siteRulesListener)
         registerNetworkChanges()
         mainHandler.postDelayed(periodicVerificationRunnable, VERIFY_INTERVAL_MS)
     }
@@ -305,6 +326,7 @@ class BlockerVpnService : VpnService() {
         vpnInterface = null
         cancelPendingVerification()
         mainHandler.removeCallbacks(periodicVerificationRunnable)
+        runCatching { siteStore.unregisterListener(siteRulesListener) }
         unregisterNetworkChanges()
         verificationInProgress.set(false)
         Log.i(TAG, "service destroyed")
@@ -722,6 +744,16 @@ class BlockerVpnService : VpnService() {
         ) {
             val response = DnsProtocol.buildBlockedResponse(dns) ?: return
             Log.i(TAG, "bypass-transport blocked (no detection): '${question.name}'")
+            writeReply(output, IpPacket.buildReply(parsed, response))
+            return
+        }
+        // User-chosen websites are blocked permanently and silently: the
+        // answer is the same sinkhole, but this is a focus rule, not evidence
+        // of adult content. Calling recordPornDetection here would be a lie
+        // that could lock the device for two hours.
+        if (siteRules.matches(question.name)) {
+            val response = DnsProtocol.buildBlockedResponse(dns) ?: return
+            Log.i(TAG, "website blocked by saved rule (no detection): '${question.name}'")
             writeReply(output, IpPacket.buildReply(parsed, response))
             return
         }

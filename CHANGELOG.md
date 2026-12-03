@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.14.0 - 2026-12-03
+- Added a **Blockers** tab with two clear tools: permanent website rules and a scheduled app blocker.
+- Website blocker: save a site once and the DNS filter blocks it, its `www` host and every subdomain until you remove it. Rules survive reboots and updates, and they never trigger the adult-content 2-hour lock because they are focus rules, not detections.
+- App blocker: choose apps and a daily closed window (for example 22:00 → 07:00). During that window Android suspends the apps through Device Owner; outside it only the packages RIY suspended are restored. Phone, emergency dialer, keyboard, wallets, Telegram and RIY itself can never be selected.
+- The app blocker is honest about its requirement: without Device Owner it shows the one-time `dpm set-device-owner` command and never claims blocking is active. Boundaries are alarm-driven and re-evaluated after boot, updates and timezone changes.
+- Inner Flame is calmer and clearer: today's check-in comes first, the duplicate monthly card is merged into one month card with plain counts and calendar, and the copy is shorter.
+- Navigation now reads Inner Flame / Protection / Blockers so each screen's purpose is explicit.
+
 ## v3.13.0 - 2026-12-01
 - Removed the "Pay now — pause filter for 10 min" button and countdown from the Shield screen: the shield stays a single-purpose protection surface; payment pause backend is retained.
 - Polished the Inner Flame tracker: consistent navy surfaces, professional header, improved calendar/answer buttons.

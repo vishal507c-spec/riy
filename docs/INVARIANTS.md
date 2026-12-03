@@ -38,6 +38,10 @@ uska enforcement/test kahan hai, aur kya dono taraf symmetric hai.
   session retry ke liye rehta hai.
 - API < 26 par `getLockTaskPackages()` nahi hota: `isLockTaskPermitted()` se
   per-package verify, empty read-back ko mismatch mat bolo.
+- Scheduled app blocker bhi isi rule par chalta hai: window ke andar suspend,
+  bahar sirf wahi packages unsuspend jo usne khud suspend kiye
+  (`AppBlockStore.managedSuspended`), aur UI sirf platform read-back ke baad
+  "Blocked now" green dikhata hai.
 - Rule: state change = write + read-back + verify; unverified state "verified"
   nahi kahla sakta.
 
@@ -47,12 +51,17 @@ uska enforcement/test kahan hai, aur kya dono taraf symmetric hai.
 - `RUNNING_UNVERIFIED` ko UI green ACTIVE nahi dikhata — sirf `VERIFIED`.
 - Private DNS restriction toggle hatati hai, existing DoT config nahi: status
   reporting me dono alag.
+- User ke website rules (`SiteBlockMatcher`) adult detection se pehle block
+  hote hain aur `recordPornDetection` ko kabhi nahi diye jate: focus rule
+  kabhi 2-hour lock nahi arm karta.
 - Rule: har " PROTECTED" claim ke peeche ek real read-back/test proof ho.
 
 ## I5 — UI/Docs single source of truth
 - `ProtectionUiState.shieldStatus` hi ekmatra shield status hai. Screen khud
   `BlockerState.current()` se parallel status derive na kare.
 - Har defined string used ho; har rendered state backend se aaye.
+- App blocker controls sirf Device Owner par dikhte hain; non-owner par sirf
+  requirement aur setup command dikhti hai, fake "active" state nahi.
 - README/CHANGELOG shipped app ka description ho. v2.9.3 me Status Blocker
   hata diya gaya — docs me uska zikr "removed" ke saath hi ho.
 - Rule: comment/docs aur code ek hi kirdaar kahen; jab feature remove ho to
@@ -66,8 +75,8 @@ uska enforcement/test kahan hai, aur kya dono taraf symmetric hai.
 |---|---|
 | I1 | `BuildConfigTokenTest` |
 | I2 | `ApkCompatibilityTest`, `InstallRouteDeciderTest`, `UpdateInstallerDownloadTest` |
-| I3 | `AndroidEnforcementEngineTest`, `DefaultRestrictedModeControllerTest`, `LockSurvivalTest` |
-| I4 | `DnsFilterEngineTest`, `ShieldLayersTest` (verified-only ACTIVE) |
+| I3 | `AndroidEnforcementEngineTest`, `DefaultRestrictedModeControllerTest`, `LockSurvivalTest`, `AppBlockScheduleTest` |
+| I4 | `DnsFilterEngineTest`, `ShieldLayersTest` (verified-only ACTIVE), `SiteBlockMatcherTest` |
 | I5 | `ZeroConfusionUiTest`, `StatusBlockerPresentationTest` (removed), docs review |
 
 Nayi bug mile to pehle decide karo wo kis invariant ka violation hai, phir

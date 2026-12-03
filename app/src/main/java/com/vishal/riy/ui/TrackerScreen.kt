@@ -94,16 +94,20 @@ fun TrackerScreen(
                 SavedBanner(onUndo = onUndo)
             }
 
-            Text(
-                text = "INNER  FLAME",
-                style = typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = SciFiColors.Telemetry,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            FlameHeroCard(state = state)
+            Column {
+                Text(
+                    text = "INNER  FLAME",
+                    style = typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = SciFiColors.Telemetry,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.tracker_subtitle),
+                    style = typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant,
+                )
+            }
 
             DailyCheckInCard(
                 today = state.todayEpochDay,
@@ -111,7 +115,7 @@ fun TrackerScreen(
                 onSetToday = onSetToday,
             )
 
-            MonthlyOverviewCard(state = state)
+            FlameHeroCard(state = state)
 
             ActivityCalendar(
                 state = state,
@@ -278,12 +282,7 @@ private fun DailyCheckInCard(
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Track one thing: did you have a leak today?",
-            style = typography.bodySmall,
-            color = colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = "Leak = a slip. No Leak = a clean day. Not Recorded = no answer.",
+            text = "Leak = a slip. No Leak = a clean day.",
             style = typography.bodySmall,
             color = colorScheme.onSurfaceVariant,
         )
@@ -353,38 +352,6 @@ private fun AnswerButton(
     }
 }
 
-/** B. Monthly overview — three plain counts for the selected month. */
-@Composable
-private fun MonthlyOverviewCard(state: TrackerUiState) {
-    val pastDays = state.days.filter { it.epochDay <= state.todayEpochDay }
-    val noLeak = pastDays.count { it.status == TrackerStatus.NO }
-    val leak = pastDays.count { it.status == TrackerStatus.YES }
-    val notRecorded = pastDays.count { it.status == null }
-    val recorded = noLeak + leak
-
-    SectionCard(container = SciFiColors.Console) {
-        SectionLabel(stringResource(R.string.tracker_monthly_overview_title))
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = monthLabel(state.monthAnchor),
-            style = typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(12.dp))
-        Row(modifier = Modifier.fillMaxWidth()) {
-            OverviewStat(noLeak, stringResource(R.string.tracker_monthly_no_leak), SciFiColors.GoGreen)
-            OverviewStat(leak, stringResource(R.string.tracker_monthly_leak), SciFiColors.SolarAmber)
-            OverviewStat(notRecorded, stringResource(R.string.tracker_monthly_not_recorded), colorScheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.tracker_monthly_total) + ": $recorded",
-            style = typography.bodySmall,
-            color = colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
 @Composable
 private fun RowScope.OverviewStat(value: Int, label: String, accent: Color) {
     Column(
@@ -428,6 +395,25 @@ private fun ActivityCalendar(
                 NavArrow("<", onPreviousMonth)
                 NavArrow(">", onNextMonth)
             }
+        }
+        Spacer(Modifier.height(12.dp))
+        val pastDays = state.days.filter { it.epochDay <= state.todayEpochDay }
+        Row(modifier = Modifier.fillMaxWidth()) {
+            OverviewStat(
+                pastDays.count { it.status == TrackerStatus.NO },
+                stringResource(R.string.tracker_monthly_no_leak),
+                SciFiColors.GoGreen,
+            )
+            OverviewStat(
+                pastDays.count { it.status == TrackerStatus.YES },
+                stringResource(R.string.tracker_monthly_leak),
+                SciFiColors.SolarAmber,
+            )
+            OverviewStat(
+                pastDays.count { it.status == null },
+                stringResource(R.string.tracker_monthly_not_recorded),
+                colorScheme.onSurfaceVariant,
+            )
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth()) {

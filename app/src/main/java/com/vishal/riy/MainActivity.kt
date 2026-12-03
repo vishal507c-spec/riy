@@ -77,6 +77,7 @@ class MainActivity : AppCompatActivity() {
         updatePreferences = UpdatePreferences(this)
         scheduleUpdateCheck()
         restoreProtectionIfInterrupted()
+        applyScheduledAppBlock()
         protectUninstallIfOwner()
         installDriveBackup()
         // The morning reminder is re-armed from its persisted preference on
@@ -95,6 +96,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         restoreProtectionIfInterrupted()
+        applyScheduledAppBlock()
         // Foreground return: reconcile installed packages against the
         // protected-mode policy (single entry point — catches installs that
         // landed while RIY was dead). Never blocks the UI.
@@ -115,6 +117,20 @@ class MainActivity : AppCompatActivity() {
         networkObserver?.unregister()
         networkObserver = null
         super.onStop()
+    }
+
+    /**
+     * Re-evaluates the user's scheduled app block and re-arms its next
+     * boundary. Best-effort: a non-owner device simply reports that strong
+     * enforcement is unavailable; it never crashes startup.
+     */
+    private fun applyScheduledAppBlock() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching {
+                com.vishal.riy.blocker.appblock.AppBlockEnforcer.apply(this@MainActivity)
+                com.vishal.riy.blocker.appblock.AppBlockScheduler.schedule(this@MainActivity)
+            }
+        }
     }
 
     /**

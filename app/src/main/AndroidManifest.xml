@@ -20,6 +20,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Scheduled app blocker: arm the exact window boundary when Android
+         allows it. The app degrades honestly to an inexact wake-up otherwise. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <!--
         PACKAGE VISIBILITY (Android 11+ / targetSdk 30+).
@@ -55,6 +58,14 @@
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="upi" />
+        </intent>
+
+        <!-- Launchable apps, so the scheduled app blocker can show a real
+             picker. This is visibility only; the policy still excludes RIY's
+             protected essentials from suspension. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
         </intent>
 
     </queries>
@@ -150,6 +161,20 @@
         <receiver
             android:name=".blocker.PaymentPauseReceiver"
             android:exported="false" />
+
+        <!-- Scheduled app blocker: applies suspension/unsuspension at the next
+             window boundary, then arms the following boundary. Also re-arms
+             after a manual clock/timezone change. Not exported: only RIY's own
+             immutable PendingIntent can fire the custom action. -->
+        <receiver
+            android:name=".blocker.appblock.AppBlockReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.vishal.riy.appblock.EVALUATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Device Admin component. This is the anchor the system uses to
              identify RIY when it is provisioned as the Device Owner. Only the

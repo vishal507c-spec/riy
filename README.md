@@ -90,6 +90,38 @@ from that one fact, and the app reports it rather than hiding it.
   system "Private DNS" (DoT) toggle, which is the only supported Android control
   for that route.
 
+### Personal website block list
+
+- The **Blockers** tab saves a website once. The rule stays on the device until
+  the user removes it — reboots and updates do not clear it.
+- The same DNS filter answers the saved host and every subdomain with `0.0.0.0`.
+  A saved rule is enforced in every browser, including Incognito, because there
+  is no browser-specific code path.
+- These are **focus rules**, not adult-content detections. A saved-site match is
+  deliberately never handed to the detection pipeline, so blocking
+  `instagram.com` cannot arm the 2-hour lock.
+- Website rules work only while the Shield DNS filter is running. The UI says
+  "The Shield is off" instead of claiming the sites are blocked when it is not.
+
+### Scheduled app blocker
+
+- The **Blockers → Apps** card stores a daily closed window (local wall-clock
+  minutes; a window such as 22:00 → 07:00 crosses midnight) and the apps the
+  user chose.
+- During the window, RIY suspends the selected packages with the Device Owner
+  API `setPackagesSuspended`. Outside it, RIY unsuspends only the packages *it*
+  suspended; it never clears another admin's or the Shield's suspension.
+- Phone, emergency dialer, keyboard, wallets, Telegram and RIY itself are
+  resolved live and can never be selected or suspended.
+- This needs RIY to be the **Device Owner**, because Android exposes no other
+  reliable way for a normal app to make another app unlaunchable. On a
+  non-owner device the card says "Device Owner required" and shows the one-time
+  `dpm set-device-owner` command; it never pretends the blocker is active.
+- One alarm is armed at the next window boundary and re-armed at every
+  transition. Boot, app update and timezone changes re-evaluate the schedule.
+  Exact alarms are used when Android grants them; otherwise the UI says the
+  boundary may be a few minutes late.
+
 **Not covered — by design, and shown in the UI**
 
 - **A browser's own "Secure DNS" (DoH).** The QNAME is inside TLS. Blocking it
@@ -132,6 +164,11 @@ Requires JDK 17+ and an Android SDK (`ANDROID_HOME`).
 ## Manual test checklist
 
 - Turn protection on; confirm adult domains are blocked and normal sites load.
+- Add a website on the Blockers tab; confirm it and its subdomains are blocked,
+  then remove it and confirm it loads again.
+- Set an app-block window (Device Owner device) that includes the current time;
+  confirm the app is suspended and the Blockers card reports Android's
+  read-back, then set it outside the window and confirm the app opens.
 - Trigger a detection; confirm the 2-hour countdown survives force-stop/reboot.
 - Open the daily tracker and record a day; confirm the morning reminder appears once.
 

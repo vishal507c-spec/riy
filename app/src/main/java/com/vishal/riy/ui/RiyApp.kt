@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
@@ -18,8 +19,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.vishal.riy.R
 
 /**
  * Root composable. The backend state always wins: a live restriction or a
@@ -92,13 +95,19 @@ fun RiyApp(openCheckInOnStart: Boolean = false) {
                             selected = screen == AppScreen.TRACKER,
                             onClick = { screen = AppScreen.TRACKER },
                             icon = { Icon(Icons.Filled.Timer, contentDescription = null) },
-                            label = { Text("Inner Flame") },
+                            label = { Text(stringResource(R.string.nav_flame)) },
                         )
                         NavigationBarItem(
                             selected = screen == AppScreen.MAIN,
                             onClick = { screen = AppScreen.MAIN },
                             icon = { Icon(Icons.Filled.Shield, contentDescription = null) },
-                            label = { Text("Shield") },
+                            label = { Text(stringResource(R.string.nav_protection)) },
+                        )
+                        NavigationBarItem(
+                            selected = screen == AppScreen.BLOCKERS,
+                            onClick = { screen = AppScreen.BLOCKERS },
+                            icon = { Icon(Icons.Filled.Block, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_blockers)) },
                         )
                     }
                 }
@@ -146,6 +155,10 @@ fun RiyApp(openCheckInOnStart: Boolean = false) {
                         onUndo = { trackerViewModel.undoLast() },
                         onDeleteRecord = { trackerViewModel.delete(it) },
                         onConfirmationShown = trackerViewModel::clearConfirmation,
+                    )
+
+                    AppScreen.BLOCKERS -> BlockersScreen(
+                        protectionActive = state.protectionActive,
                     )
 
                     else -> ProtectionScreen(onOpenTracker = { screen = AppScreen.TRACKER })

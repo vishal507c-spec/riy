@@ -26,7 +26,7 @@ import com.vishal.riy.R
  * Order matters: the lock screen is decided BEFORE this is consulted, so a
  * live restriction can never be navigated away from.
  */
-enum class AppScreen { MAIN, TRACKER, CHECK_IN }
+enum class AppScreen { MAIN, TRACKER, CHECK_IN, BLOCKERS }
 
 /** The entry button rendered on the main protection screen. */
 @Composable
